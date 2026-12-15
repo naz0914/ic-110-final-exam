@@ -1,0 +1,5 @@
+Files to copy from Digital IP Lab 4/5 on adfp58 into 03_APR/:
+1. pr/APR/mmmc.view.stylus  -> edit SDC path to ../02_SYN/EDE_syn.sdc
+2. pr/APR/lab_script/config_cts.tcl
+3. Record paths for 4x .tlef/.lef, N16ADFP Layer Map, stdcell .gds, Calibre DRC rule
+4. Save clean apr.tcl and keep innovus.log for final submission!
