@@ -1,9 +1,74 @@
 # 心電圖特徵偵測引擎 (ECG Detection Engine, EDE) — 16 nm FinFET 數位 ASIC 設計與實體實現
 
-> **CAD/VLSI Circuit Design 期末專題** ｜ 國立中興大學  
+> **CAD/VLSI Circuit Design (2026) 期末專題** ｜ 國立中興大學  
 > **題目來源**：教育部 110 學年度全國大學校院積體電路設計競賽決賽（研究所組）— *ECG Detection Engine (EDE)*  
 > **採用製程**：**TSMC N16ADFP (16 nm FinFET 虛擬製程，11-Metal)**  
 > **實作成果**：`100 MHz` ｜ Die Area `25,203.58 µm²` ｜ Power `1.393 mW` ｜ **Calibre nmDRC `0` / APR LVS `0`** ｜ **Post-Sim `20/20 PASS`**
+
+---
+
+## 零、老師與助教繳交要求總檢核表（最新進度追蹤）
+
+> 依據課程《期末報告說明 (2026)》與《數位期末報告繳交格式》逐項盤點；已完成打勾 `[x]`，尚未完成標註 **`未完成`**。
+
+### 1. 老師規定：書面報告、規格與行政繳交事項
+
+- [x] **Cell-Based 數位電路流程與先進製程加分**：採用 **TSMC N16ADFP (16 nm FinFET)** 完成 RTL → Synthesis → APR → DRC/LVS → Post-Sim
+- [x] **時脈控制與題目獨立性**：全同步時脈 `100 MHz (10.0 ns)`；選用 110 學年度 IC 設計競賽決賽題目（EDE），並經助教確認可自行設計 Testbench 與改寫製程設定檔
+- [x] **11/3 構想說明書（佔 10%）與規格對齊**：已完成 6 頁構想說明書，期末報告已與構想說明書逐項對齊查核並說明優化改良
+- [x] **書面報告必備七大章節（PDF 電子檔）**：完整包含「前言、簡介、目的、原理及方法、設計與模擬結果、討論與結論、參考資料」
+- [x] **參考資料格式規範**：依課本 pp. 699~730 學術格式，中括號 `[ ]` 內以阿拉伯數字 `[1]` ~ `[8]` 編號並於內文對應引用
+- [x] **官方檔名格式與檢核表合併**：已產出 `115CAD_學號_姓名.pdf`，並於報告最底部（第 12 頁）完整合併助教官方繳交表格（含紅字標示、使用製程、各階段檔名、CYCLE Time、DRC/LVS 錯誤數、Email 與備註）
+- [ ] **於 12/28 24:00 前正式上傳期末報告 PDF 至 iLearning**（遲交書面報告分數 × 0.8）— **未完成**
+- [ ] **依助教另行公告之方式上傳 ADFP 檢查檔案** — **未完成**
+- [ ] **參與 12/29、12/30、12/31 現場／線上驗收檢查**（確切時段依公告）— **未完成**
+
+### 2. 數據、波形圖表與工作站實機截圖檢核
+
+| 類別 | 老師／助教與報告佐證項目 | 狀態 | 備註／實測數據 |
+| :--- | :--- | :---: | :--- |
+| **演算法驗證** | Python Golden Model (`ede_simulator.py`) 與自建樣本 (`PAT1.dat` / `GOLD1.dat`) | ✅ 已完成 | 2,400 samples、20 Beats 全數驗證 |
+| **波形圖表** | ECG 生理圖、四階段濾波波形圖、Beat 17 Bit-Exact 無損誤差放大對照圖 | ✅ 已完成 | 已內嵌於報告第五章與本 README |
+| **RTL 數據** | Synopsys VCS 功能模擬數據（20/20 Beats 座標表與總模擬時間） | ✅ 已完成 | `20/20 PASS`、`0 errors`、`2,438 cycles (24,380 ns)` |
+| **合成數據** | Synopsys DC 時序、面積、功耗與 Netlist 檢查數據 | ✅ 已完成 | Setup WNS `+3.36 ns`、Area `13,451.86 µm²`、Power `1.393 mW`、0 Latch、0 assign/tri |
+| **Pre-Sim 數據** | Gate-Level SDF 反標註模擬數據 | ✅ 已完成 | `Doing SDF annotation ...... Done`、`20/20 PASS` |
+| **APR 數據** | Innovus 23.34 Stylus 各階段時序收斂、密度、面積與利用率數據 | ✅ 已完成 | Die `25,203.58 µm²`、Core Util `70.28%`、Setup `+3.292 ns` / Hold `+0.004 ns` |
+| **DRC / LVS 數據** | Calibre nmDRC（2,081 條規則）與 APR Tool LVS 錯誤數 | ✅ 已完成 | **Calibre DRC = `0`**、**APR LVS = `0`** |
+| **Post-Sim 數據** | Post-Layout SDF 反標註全時序模擬數據與 `Area × Time` 指標 | ✅ 已完成 | `20/20 PASS`、`24,380 ns`、`Die Area × Time = 6.1446 × 10⁸ µm²·ns` |
+| **實機截圖 1** | 工作站 **RTL / Pre-Sim 模擬 PASS 終端機截圖** | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
+| **實機截圖 2** | 工作站 **Post-Layout Simulation PASS 終端機截圖**（含 SDF 反標註與 `Time: 24380000 ps`） | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
+| **實機截圖 3** | 工作站 **Innovus Stylus 晶片實體版圖（Layout GUI）全貌圖**（Power Ring/Stripes/Pin/繞線） | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
+| **實機截圖 4** | 工作站 **Calibre nmDRC 零違規與 RVE 畫面截圖**（`TOTAL DRC Results Generated: 0` + `No Results Found`） | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
+| **圖表補強** | 報告第五章補入「合成 vs. 實體佈局面積對照條形圖」與細部 log 檔名更新 | ⬜ **未完成** | 預計與上方實機截圖一併整合更新定稿 PDF |
+
+### 3. 助教指定繳交檔案清單（解壓縮後須可直接一鍵重跑）
+
+> 註：工作站產出之製程相關大檔（如 `.synopsys_dc.setup`、合成/繞線網表、SDF、GDS、Innovus DB）因授權與容量限制保留於工作站打包檔中，未公開上傳至 GitHub。
+
+- **RTL category（紅字必交）**
+  - [x] 使用之 HDL 名稱：`Verilog`
+  - [x] RTL 檔：`01_RTL/EDE.v`（本機、工作站、GitHub 皆已備妥）
+  - [x] Testbench 檔：`01_RTL/testfixture.v`（本機、工作站、GitHub 皆已備妥）
+  - [x] 跑模擬之 script 與測試樣本：`01_RTL/run_rtl.sh`、`01_RTL/PAT1.dat`、`01_RTL/GOLD1.dat`（工作站另含 `rtl_sim.log`）
+- **Gate-Level category（紅字必交）**
+  - [x] Gate-Level Netlist 檔：`02_SYN/EDE_syn.v`（工作站已產出並打包）
+  - [x] Pre-layout SDF 檔：`02_SYN/EDE_syn.sdf`（工作站已產出並打包）
+  - [x] Gate-Level Simulation CYCLE Time：`10.0 ns`（100 MHz）
+  - [x] 合成環境與腳本檔：`02_SYN/.synopsys_dc.setup`（隱藏檔，工作站已打包）、`02_SYN/EDE_DC.sdc`、`02_SYN/syn.tcl`（工作站另含 `syn.log`）
+  - [x] 跑合成後模擬腳本：`02_SYN/run_presim.sh`（工作站已填入 N16ADFP 路徑並通過模擬，含 `presim.log`）
+- **Physical category（紅字必交）**
+  - [x] 使用之 P&R Tool：`Cadence Innovus 23.34 (Stylus)`
+  - [x] 設計資料庫檔案名稱（Library name）：`03_APR/dbs/EDE_final.enc`（含 `03_APR/EDE_pr.gds`，工作站已產出並打包）
+  - [x] Calibre DRC 錯誤總數量：`0`（`03_APR/drc.summary`）
+  - [x] APR Tool LVS 錯誤總數量：`0`（`check_connectivity -type regular`）
+  - [x] Post-layout Simulation CYCLE Time：`10.0 ns`（100 MHz）
+  - [x] 跑 P&R 之 tcl / log 檔：`03_APR/apr.tcl`、`03_APR/mmmc.view.stylus`、`03_APR/innovus.log*`（工作站已產出並打包）
+  - [x] Post-layout Netlist 檔：`04_POST/EDE_pr.v`（另附 PG Netlist `03_APR/EDE_pr_pg.v`，工作站已產出並打包）
+  - [x] Post-layout SDF 檔：`04_POST/EDE_pr.sdf`（慢角 `ss0p72vm40c`，工作站已產出並打包）
+  - [x] 跑 Post-sim 腳本：`04_POST/run_postsim.sh`（工作站已填入 N16ADFP 路徑並通過模擬，含 `postsim.log`）
+- **壓縮打包與備份驗證**
+  - [x] 工作站全相對路徑一鍵可跑壓縮檔（約 19 MB，已確認無 `/home/` 絕對路徑且含隱藏檔 `.synopsys_dc.setup`）
+  - [ ] **將工作站最新壓縮檔下載至本機備份並完成解壓重跑抽測** — **未完成**
 
 ---
 
@@ -75,7 +140,6 @@ flowchart TD
 ## 四、模擬波形與實體收斂驗證圖表
 
 ### 4.1 實際 ECG 測試樣本 (`PAT1.dat`) 四階段處理波形與 QRS 定位
-下圖為實際 `PAT1.dat`（Beats 0 ~ 3）通過 EDE 各級演算法之波形演進，清楚展現低頻正弦基線漂移扣除與高頻雜訊濾除效果，並精準標定每一個 ECG Beat 的 Q、R、S 座標：
 
 <p align="center">
   <img src="assets/fig_sim_pipeline.png" width="94%" alt="3-Stage ECG Signal Processing Waveform"/>
@@ -84,21 +148,19 @@ flowchart TD
 </p>
 
 ### 4.2 Bit-Exact 無損定點架構驗證（Beat 17 截斷誤差對照）
-針對 Beat 17 之 Q 波谷進行局部放大驗證：無損架構下 `WF(2074) = -7.1191 < WF(2075) = -7.1094`（僅差 `0.0097`），精準鎖定 **Q = 2074 (PASS)**；若傳統實作於 `MV(n)` 直接右移截斷 4-bit 小數，兩點將坍縮為完全相等之 `-6.6719`，觸發平手仲裁誤判為 **Q = 2075 (FAIL)**：
 
 <p align="center">
   <img src="assets/fig_beat17_bitexact.png" width="94%" alt="Beat 17 Bit-Exact vs Truncated"/>
   <br/>
-  <sub><b>圖五、Beat 17 Q 波谷局部放大對照：驗證 Bit-Exact 無損定點架構有效消除截斷誤差</b></sub>
+  <sub><b>圖五、Beat 17 Q 波谷局部放大對照：無損架構 WF(2074)=-7.1191 &lt; WF(2075)=-7.1094 精準鎖定 Q=2074 (PASS)，整數截斷則平手誤判 Q=2075 (FAIL)</b></sub>
 </p>
 
 ### 4.3 APR 時序收斂趨勢與 Calibre nmDRC 除錯歷程
-左圖呈現自合成至 Post-Route（SI + OCV + CPPR）之 Setup / Hold WNS 收斂曲線（Hold 由 CTS 初始 `-14 ps` 精準修復至 `+4 ps`，Setup 維持 `+3.292 ns`）；右圖記錄 Calibre nmDRC 從 `26,770` → `1,138` → **`0 Errors`** 之三階段除錯成果：
 
 <p align="center">
   <img src="assets/fig_apr_metrics.png" width="94%" alt="APR Timing Convergence and Calibre DRC Reduction"/>
   <br/>
-  <sub><b>圖六、(a) 各設計階段 Setup / Hold WNS 收斂趨勢；(b) Calibre nmDRC 三階段除錯收斂歷程 (2,081 條規則)</b></sub>
+  <sub><b>圖六、(a) 各設計階段 Setup / Hold WNS 收斂趨勢；(b) Calibre nmDRC 三階段除錯收斂歷程 (26,770 → 1,138 → 0)</b></sub>
 </p>
 
 ---
@@ -140,5 +202,5 @@ flowchart TD
 ├── 110年決賽競賽題目 (研究所組) (1).pdf # 競賽官方題目與規格書
 ├── 期末報告說明 (1).pdf                 # 課程期末報告規範與評分要求
 ├── 數位IC_期末報告繳交格式 (1).docx      # 助教官方繳交檢核表格範本
-└── README.md                           # 專案說明、流程與成果結論文件（不含個資）
+└── README.md                           # 繳交檢核清單、設計流程與成果結論文件（不含個資）
 ```
