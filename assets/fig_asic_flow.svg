@@ -1,0 +1,61 @@
+<svg viewBox="0 0 880 128" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft JhengHei, PingFang TC, Noto Sans TC, Segoe UI, sans-serif">
+  <rect width="100%" height="100%" fill="#ffffff" rx="8"/>
+  <defs>
+    <marker id="farr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1f4e79"/>
+    </marker>
+  </defs>
+  <!-- 5 Flow Cards -->
+  <rect x="4" y="10" width="154" height="106" rx="7" fill="#eef4fb" stroke="#1f4e79" stroke-width="1.5"/>
+  <rect x="4" y="10" width="154" height="24" rx="7" fill="#1f4e79"/>
+  <text x="81" y="26" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#fff">1. RTL 設計與模擬</text>
+  <text x="81" y="50" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1e293b">Synopsys VCS</text>
+  <text x="81" y="66" text-anchor="middle" font-size="8.6" fill="#334155">EDE.v + testfixture.v</text>
+  <text x="81" y="81" text-anchor="middle" font-size="8.6" fill="#334155">PAT1.dat / GOLD1.dat</text>
+  <rect x="20" y="91" width="122" height="18" rx="9" fill="#dcfce7" stroke="#2e7d32" stroke-width="0.9"/>
+  <text x="81" y="103" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#166534">20/20 Beats PASS</text>
+
+  <line x1="158" y1="63" x2="178" y2="63" stroke="#1f4e79" stroke-width="1.8" marker-end="url(#farr)"/>
+
+  <rect x="181" y="10" width="156" height="106" rx="7" fill="#eef4fb" stroke="#1f4e79" stroke-width="1.5"/>
+  <rect x="181" y="10" width="156" height="24" rx="7" fill="#1f4e79"/>
+  <text x="259" y="26" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#fff">2. 邏輯合成 (DC)</text>
+  <text x="259" y="50" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1e293b">Design Compiler</text>
+  <text x="259" y="66" text-anchor="middle" font-size="8.6" fill="#334155">N16ADFP @ 100 MHz</text>
+  <text x="259" y="81" text-anchor="middle" font-size="8.6" fill="#334155">Area: 13,451.86 µm²</text>
+  <rect x="195" y="91" width="128" height="18" rx="9" fill="#dcfce7" stroke="#2e7d32" stroke-width="0.9"/>
+  <text x="259" y="103" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#166534">Setup WNS +3.36 ns</text>
+
+  <line x1="337" y1="63" x2="357" y2="63" stroke="#1f4e79" stroke-width="1.8" marker-end="url(#farr)"/>
+
+  <rect x="360" y="10" width="152" height="106" rx="7" fill="#eef4fb" stroke="#1f4e79" stroke-width="1.5"/>
+  <rect x="360" y="10" width="152" height="24" rx="7" fill="#1f4e79"/>
+  <text x="436" y="26" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#fff">3. 佈局前閘級模擬</text>
+  <text x="436" y="50" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1e293b">VCS + SDF 反標註</text>
+  <text x="436" y="66" text-anchor="middle" font-size="8.6" fill="#334155">EDE_syn.v / .sdf</text>
+  <text x="436" y="81" text-anchor="middle" font-size="8.6" fill="#334155">N16ADFP StdCell.v</text>
+  <rect x="374" y="91" width="124" height="18" rx="9" fill="#dcfce7" stroke="#2e7d32" stroke-width="0.9"/>
+  <text x="436" y="103" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#166534">20/20 Beats PASS</text>
+
+  <line x1="512" y1="63" x2="532" y2="63" stroke="#1f4e79" stroke-width="1.8" marker-end="url(#farr)"/>
+
+  <rect x="535" y="10" width="160" height="106" rx="7" fill="#eef4fb" stroke="#1f4e79" stroke-width="1.5"/>
+  <rect x="535" y="10" width="160" height="24" rx="7" fill="#1f4e79"/>
+  <text x="615" y="26" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#fff">4. APR &amp; DRC/LVS</text>
+  <text x="615" y="50" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1e293b">Innovus 23.34 + Calibre</text>
+  <text x="615" y="66" text-anchor="middle" font-size="8.6" fill="#334155">Die: 25,203.58 µm²</text>
+  <text x="615" y="81" text-anchor="middle" font-size="8.6" fill="#334155">Setup +3.29 / Hold +0.004</text>
+  <rect x="546" y="91" width="138" height="18" rx="9" fill="#dcfce7" stroke="#2e7d32" stroke-width="0.9"/>
+  <text x="615" y="103" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#166534">DRC=0 / LVS=0 CLEAN</text>
+
+  <line x1="695" y1="63" x2="715" y2="63" stroke="#1f4e79" stroke-width="1.8" marker-end="url(#farr)"/>
+
+  <rect x="718" y="10" width="158" height="106" rx="7" fill="#eef4fb" stroke="#1f4e79" stroke-width="1.5"/>
+  <rect x="718" y="10" width="158" height="24" rx="7" fill="#1f4e79"/>
+  <text x="797" y="26" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#fff">5. 佈局後閘級模擬</text>
+  <text x="797" y="50" text-anchor="middle" font-size="9.2" font-weight="bold" fill="#1e293b">VCS Post-Layout Sim</text>
+  <text x="797" y="66" text-anchor="middle" font-size="8.6" fill="#334155">EDE_pr.v / .sdf (SS)</text>
+  <text x="797" y="81" text-anchor="middle" font-size="8.6" fill="#334155">Time: 24,380 ns (24.38 µs)</text>
+  <rect x="731" y="91" width="132" height="18" rx="9" fill="#dcfce7" stroke="#2e7d32" stroke-width="0.9"/>
+  <text x="797" y="103" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#166534">20/20 Beats PASS</text>
+</svg>

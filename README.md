@@ -1,56 +1,144 @@
-# CAD/VLSI Circuit Design 期末專題：心電圖特徵偵測引擎 (ECG Detection Engine, EDE)
+# 心電圖特徵偵測引擎 (ECG Detection Engine, EDE) — 16 nm FinFET 數位 ASIC 設計與實體實現
 
-- **專題題目**：教育部 110 學年度全國大學校院積體電路設計競賽 (2022 IC Design Contest) 研究所組決賽題目 —— **ECG Detection Engine (EDE)**
-- **所屬單位**：國立中興大學
-- **採用製程**：TSMC N16ADFP (16 nm FinFET 虛擬製程)
-
----
-
-## 實作成果總覽 (RTL-to-GDSII Signoff Results)
-
-| 驗證與效能指標 | 實測結果 (TSMC N16ADFP 16 nm FinFET) | 備註 |
-| :--- | :--- | :--- |
-| **工作頻率 / 時脈週期** | **100 MHz (10.0 ns)** | Post-Route Setup WNS `+3.292 ns`、Hold WNS `+0.004 ns` |
-| **功能模擬 (RTL / Pre-Sim / Post-Sim)** | **20 / 20 ECG Beats PASS (0 Errors)** | 總週期 `2,438 cycles`（真實物理時間 `24,380 ns` / `24.38 µs`） |
-| **邏輯合成面積 (Synopsys DC)** | **13,451.858 µm²** | Comb: `7,902.179 µm²` / Seq: `5,549.679 µm²`、0 Latch、0 assign/tri |
-| **邏輯合成總功耗 (@ 100 MHz)** | **1.393 mW** | Internal: `1.349 mW` / Switching: `0.0435 mW` / Leakage: `190.451 nW` |
-| **最終實體 Die 尺寸與面積 (Innovus 23.34)** | **159.21 × 158.30 µm = 25,203.58 µm²** | Core Area: `19,222.272 µm²`、StdCell: `13,509.037 µm²` (Core Util. `70.28%`) |
-| **面積時間乘積 (Die Area × Time)** | **6.1446 × 10⁸ µm²·ns** | `25,203.58 µm² × 24,380 ns` (`0.6145 mm²·ms`) |
-| **Calibre nmDRC 錯誤總數量** | **0 Errors (CLEAN)** | 2,081 條前/後段幾何規則，32 種雙高度 SVT+LVT Filler |
-| **APR Tool LVS 錯誤總數量** | **0 Violations (0 Warnings)** | Innovus `check_connectivity -type regular` 驗證通過 |
+> **CAD/VLSI Circuit Design 期末專題** ｜ 國立中興大學  
+> **題目來源**：教育部 110 學年度全國大學校院積體電路設計競賽決賽（研究所組）— *ECG Detection Engine (EDE)*  
+> **採用製程**：**TSMC N16ADFP (16 nm FinFET 虛擬製程，11-Metal)**  
+> **實作成果**：`100 MHz` ｜ Die Area `25,203.58 µm²` ｜ Power `1.393 mW` ｜ **Calibre nmDRC `0` / APR LVS `0`** ｜ **Post-Sim `20/20 PASS`**
 
 ---
 
-## 課程規範與期末報告檢核表 (Course Requirements Checklist)
+## 一、專題簡介與生理訊號處理原理
 
-依據課程《期末報告說明 (2026)》與助教繳交規範，本專題已完成全流程實作並逐項達成：
+心電圖（Electrocardiogram, ECG）中由 **Q、R、S** 構成之 QRS 複合波代表心室去極化歷程，是臨床計算心率（Heart Rate）、心率變異度（HRV）及診斷心律不整的核心依據。實際穿戴式感測環境下，原始 10-bit ECG 訊號常受到低頻 **基線漂移（Baseline Wander / DC-Bias）** 與高頻 **肌電雜訊（EMG Noise）** 干擾。
 
-- [x] **完整 RTL-to-GDSII Cell-Based 流程**：完成 RTL 設計、Synopsys DC 邏輯合成、VCS Pre-Sim、Cadence Innovus 23.34 Stylus Macro APR、Siemens Calibre nmDRC / APR LVS 零錯誤簽核與 VCS Post-Sim。
-- [x] **先進製程加分項**：採用台積電 **TSMC N16ADFP (16 nm FinFET)** 虛擬製程，完整植入 16 nm Endcap、棋盤狀 Well Tap 與 32 種雙高度 SVT+LVT Filler。
-- [x] **無損定點數運算 (Bit-Exact)**：保留 4-bit 移動平均小數精度並免除視窗濾波 `/64` 截斷，以 22-bit 帶符號整數執行極值比較，100% 吻合浮點 Golden Model（成功修正 Beat 17 截斷誤差）。
-- [x] **零乘法器微架構**：採用對稱折疊移位加法樹（Symmetric Folding Shift-Add FIR）與 `(beat<<7)-(beat<<3)` 座標映射，全晶片達成 0 實體乘法器。
-- [x] **雙緩衝延遲隱藏 (Ping-Pong Buffer)**：以兩組 120×22-bit 緩衝區交替讀寫，搭配即時 R 點追蹤與背景 Q/S 搜尋 FSM，維持 `busy=0` 滿載吞吐率（1 Sample/Cycle）。
-- [x] **一鍵重跑專案結構**：於 `EDE_project/` 整理 `01_RTL`、`02_SYN`、`03_APR`、`04_POST` 相對路徑腳本與測試樣本。
-- [x] **期末書面報告與繳交表格**：包含完整七大章節、自繪波形與收斂圖表、標準 `[1]` 參考文獻格式，以及合併於最底部的官方繳交檢核表。
-- [x] **個人隱私保護**：公開 README 文件不揭露個人姓名、學號、Email 或指導教授資訊。
+<p align="center">
+  <img src="fig_p1_1.png" width="460" alt="ECG Beat Schematic"/>
+  <br/>
+  <sub><b>圖一、典型心電圖波形（ECG Beat）與 P 波、QRS 複合波、T 波關鍵特徵點示意圖</b></sub>
+</p>
+
+本專題實作之 **EDE 數位硬體加速器** 接收 2,400 筆 10-bit ECG 串流資料（每 120 筆構成 1 個 Beat，共 20 個 Beats），於晶片內串行完成以下四階段處理，並同步輸出各 Beat 之 12-bit 座標 `Q[11:0]`、`R[11:0]`、`S[11:0]`：
+
+1. **16-tap 移動平均濾波（Moving Average）**：估測低頻基線趨勢 $MV(n)$，左邊界補值 $x(0)$。
+2. **無損去除基線漂移（Remove DC-Bias）**：計算 $Del\_DC_{scaled}(n) = (x(n) \ll 4) - Sum_{16}(n)$，完整保留 4-bit 小數（16-bit Signed，零截斷）。
+3. **15-tap 三角視窗 FIR（Windowing Filter）**：對稱係數 `[1,2,3,4,5,6,7,8,7,6,5,4,3,2,1]`，以對稱折疊移位加法樹實現 **0 實體乘法器**，並免除 `/64` 除法截斷（22-bit Signed）。
+4. **Q、R、S 特徵點定位引擎**：每 Beat 內即時追蹤全域最大值 **R 點**，並向左右搜尋局部波谷 **Q、S 點**（平坦波谷採距離 R 點最近之平手仲裁規則）。
 
 ---
 
-## 目錄架構與重要檔案
+## 二、硬體微架構設計 (Hardware Microarchitecture)
+
+為極小化 **Area × Time**，本架構揚棄儲存 2,400 筆資料之大型靜態記憶體，採用 **「串流管線（Streaming Pipeline）+ 對稱折疊無乘法器 FIR + Ping-Pong 雙緩衝延遲隱藏」** 設計，將前 19 個 Beat 之 Q/S 搜尋時間完全隱藏於下一 Beat 寫入期間，維持 `busy = 0`（1 Sample/Cycle 滿載吞吐率）。
+
+<p align="center">
+  <img src="assets/fig_ede_arch.svg" width="100%" alt="EDE Hardware Microarchitecture"/>
+  <br/>
+  <sub><b>圖二、EDE 系統硬體微架構方塊圖（串流移位暫存器、無乘法器折疊 FIR、Ping-Pong 雙緩衝與延遲隱藏 FSM）</b></sub>
+</p>
+
+---
+
+## 三、數位積體電路 Cell-Based ASIC 完整設計流程
+
+本專題採用 **TSMC N16ADFP (16 nm FinFET)** 虛擬製程，完整貫穿前端演算法建模、RTL 設計、邏輯合成、自動佈局繞線（Macro Layout）、實體驗證（DRC / LVS）至佈局後全時序模擬（Post-Layout Simulation）：
+
+<p align="center">
+  <img src="assets/fig_asic_flow.svg" width="100%" alt="TSMC N16ADFP ASIC Design Flow"/>
+  <br/>
+  <sub><b>圖三、TSMC N16ADFP (16 nm FinFET) 完整 Cell-Based ASIC 設計與簽核流程總覽</b></sub>
+</p>
+
+```mermaid
+flowchart TD
+    A["階段 0：演算法建模與自建樣本<br/>Python Golden Model (ede_simulator.py)<br/>PAT1.dat (2,400 samples) / GOLD1.dat (20 Beats)"] --> B
+    B["階段 1：RTL 設計與功能模擬 (01_RTL)<br/>Synopsys VCS | EDE.v + testfixture.v<br/>Bit-Exact 22-bit / 0 乘法器 / 20/20 PASS"] --> C
+    C["階段 2：邏輯合成 (02_SYN)<br/>Synopsys Design Compiler (compile_ultra)<br/>100 MHz (10.0 ns) | Area 13,451.86 µm² | WNS +3.36 ns"] --> D
+    D["階段 3：佈局前閘級模擬 (Pre-Sim)<br/>Synopsys VCS + EDE_syn.v / EDE_syn.sdf<br/>SDF 反標註成功 | 20/20 Beats PASS"] --> E
+    E["階段 4：自動佈局與繞線 APR (03_APR)<br/>Cadence Innovus 23.34 (Stylus Macro Layout)<br/>Floorplan → M3/M4 Pins → M8/M9 Power Ring/Stripe<br/>16nm Endcap/Well Tap → Place → CTS → Route (SI+OCV+CPPR)<br/>32 種雙高度 SVT+LVT Filler → GDSII (-unit 1000)"] --> F
+    F["階段 5：實體驗證與簽核 (Signoff)<br/>Innovus APR LVS: 0 Violations<br/>Siemens Calibre nmDRC (2,081 rules): 0 Errors"] --> G
+    G["階段 6：佈局後閘級模擬 (04_POST)<br/>Synopsys VCS + EDE_pr.v / EDE_pr.sdf (SS Corner)<br/>20/20 Beats PASS | 2,438 cycles (24,380 ns)"]
+```
+
+### 各設計階段工具、關鍵配置與簽核紀錄表
+
+| 設計階段 | 使用 EDA 工具 | 關鍵輸入 / 產出檔案 | 核心設計與約束配置 | 實測驗證結果 |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. RTL 模擬** | Synopsys VCS | `EDE.v`, `testfixture.v`, `PAT1.dat`, `GOLD1.dat`, `run_rtl.sh` | 100 MHz (`10.0 ns`)；`10'd0` 驅動與 `negedge clk` 採樣防呆 | **20/20 Beats PASS** (`0 errors`, `2,438 cycles`) |
+| **2. 邏輯合成** | Synopsys Design Compiler | `.synopsys_dc.setup`, `EDE_DC.sdc`, `syn.tcl` → `EDE_syn.v`, `.sdf` | `compile_ultra`、`verilogout_no_tri`、`fix_multiple_port_nets`、Setup Uncertainty `0.1 ns` | Setup WNS **`+3.36 ns`**、Area **`13,451.86 µm²`**、Power **`1.393 mW`**、0 Latch |
+| **3. Pre-Sim** | Synopsys VCS | `EDE_syn.v`, `EDE_syn.sdf`, `N16ADFP_StdCell.v`, `run_presim.sh` | `+define+SDF +maxdelays -negdelay +neg_tchk` | SDF 反標註成功、**20/20 Beats PASS** |
+| **4. 實體設計 (APR)** | Cadence Innovus 23.34 (Stylus) | `mmmc.view.stylus`, `apr.tcl`, `dbs/EDE_final.enc`, `EDE_pr.v/.sdf/.gds` | Macro Layout、M3/M4 Pin、M8/M9 2µm Power Ring/Stripes、1,242 Endcap + 244 Well Tap、`clock_opt_design`、SI+OCV+CPPR、32 種 SVT+LVT Filler、`-unit 1000` | Die **`25,203.58 µm²`**、Core Util **`70.28%`**、Setup **`+3.292 ns`**、Hold **`+0.004 ns`** |
+| **5. 實體驗證 (DRC/LVS)** | Siemens Calibre nmDRC & Innovus | `EDE_pr.gds` (42 MB), `drc.summary`, `innovus.log*` | Calibre Macro 規則（完整保留 2,081 條前/後段幾何規則）與 `check_connectivity -type regular` | **Calibre nmDRC = `0` Errors**、**APR LVS = `0` Violations** |
+| **6. Post-Sim** | Synopsys VCS | `EDE_pr.v` (3.2 MB), `EDE_pr.sdf` (33 MB, `ss0p72vm40c`), `run_postsim.sh` | 最差角點寄生 RC 延遲反標註全時序模擬 | **20/20 Beats PASS** (`0 errors`, **`24,380 ns`** / `24.38 µs`) |
+
+---
+
+## 四、模擬波形與實體收斂驗證圖表
+
+### 4.1 實際 ECG 測試樣本 (`PAT1.dat`) 四階段處理波形與 QRS 定位
+下圖為實際 `PAT1.dat`（Beats 0 ~ 3）通過 EDE 各級演算法之波形演進，清楚展現低頻正弦基線漂移扣除與高頻雜訊濾除效果，並精準標定每一個 ECG Beat 的 Q、R、S 座標：
+
+<p align="center">
+  <img src="assets/fig_sim_pipeline.png" width="94%" alt="3-Stage ECG Signal Processing Waveform"/>
+  <br/>
+  <sub><b>圖四、實際測試樣本 PAT1.dat (Beats 0 ~ 3) 通過 EDE 四階段處理之波形與自動偵測 Q、R、S 特徵點</b></sub>
+</p>
+
+### 4.2 Bit-Exact 無損定點架構驗證（Beat 17 截斷誤差對照）
+針對 Beat 17 之 Q 波谷進行局部放大驗證：無損架構下 `WF(2074) = -7.1191 < WF(2075) = -7.1094`（僅差 `0.0097`），精準鎖定 **Q = 2074 (PASS)**；若傳統實作於 `MV(n)` 直接右移截斷 4-bit 小數，兩點將坍縮為完全相等之 `-6.6719`，觸發平手仲裁誤判為 **Q = 2075 (FAIL)**：
+
+<p align="center">
+  <img src="assets/fig_beat17_bitexact.png" width="94%" alt="Beat 17 Bit-Exact vs Truncated"/>
+  <br/>
+  <sub><b>圖五、Beat 17 Q 波谷局部放大對照：驗證 Bit-Exact 無損定點架構有效消除截斷誤差</b></sub>
+</p>
+
+### 4.3 APR 時序收斂趨勢與 Calibre nmDRC 除錯歷程
+左圖呈現自合成至 Post-Route（SI + OCV + CPPR）之 Setup / Hold WNS 收斂曲線（Hold 由 CTS 初始 `-14 ps` 精準修復至 `+4 ps`，Setup 維持 `+3.292 ns`）；右圖記錄 Calibre nmDRC 從 `26,770` → `1,138` → **`0 Errors`** 之三階段除錯成果：
+
+<p align="center">
+  <img src="assets/fig_apr_metrics.png" width="94%" alt="APR Timing Convergence and Calibre DRC Reduction"/>
+  <br/>
+  <sub><b>圖六、(a) 各設計階段 Setup / Hold WNS 收斂趨勢；(b) Calibre nmDRC 三階段除錯收斂歷程 (2,081 條規則)</b></sub>
+</p>
+
+---
+
+## 五、專題結論與綜合評估總表 (Conclusion Summary)
+
+| 評估構面 | 設計目標 / 挑戰 | 最終實作成果與量化數據 | 核心技術亮點與結論 |
+| :--- | :--- | :--- | :--- |
+| **演算法與定點精度** | 避免除法截斷導致波谷極值誤判 | **100% Bit-Exact（零捨入誤差）**；20/20 Beats（60 個座標）於 RTL / Pre-Sim / Post-Sim 全數一致 | 以 `10 → 14 → 16 → 22 bits` 無損縮放保留 4-bit 小數並免除 `/64`，徹底根治 Beat 17 截斷誤判問題 |
+| **微架構與吞吐效能** | 極小化儲存面積並壓低總運算週期 | **1 Sample/Cycle**（`busy` 常態 Low）、總週期 **`2,438 cycles`**（物理時間 **`24,380 ns`** / `24.38 µs`） | 串流移位暫存器 + `120×2` Ping-Pong 雙緩衝（較全存省 **90% 儲存量**），將 Q/S 搜尋延遲完全隱藏；全晶片 **0 乘法器** |
+| **時脈與時序收斂** | 100 MHz (`10.0 ns`) 下通過多角點 SI / OCV / CPPR 簽核 | Post-Route **Setup WNS `+3.292 ns`**、**Hold WNS `+0.004 ns`**、TNS `0.000 ns`、0 違規路徑（共 6,410 條） | 實際最長關鍵路徑僅約 **`6.708 ns`**，具備未來進一步將時脈推升至 **140 ~ 145 MHz** 之優異餘裕 |
+| **晶片面積與功耗** | 兼顧精巧佈局與穿戴式醫療低功耗需求 | 合成面積 `13,451.86 µm²`；最終 Die **`159.21 × 158.30 µm = 25,203.58 µm²`**（Core Util. **`70.28%`**）；總功耗 **`1.393 mW`**（Leakage `190.45 nW`） | 達成極佳之綜合指標 **Die Area × Time = `6.1446 × 10⁸ µm²·ns`**（`0.6145 mm²·ms`），靜態漏電佔比僅 `0.014%` |
+| **實體設計與驗證簽核** | 克服先進 16 nm FinFET 實體規則與混合臨界電壓植入限制 | **Calibre nmDRC = `0` Errors**（2,081 條規則）、**APR Tool LVS = `0` Violations**、0 Warnings | 成功排除 GDS `-unit 1000` 精度誤差、建立 Macro 驗證規則，並以 **32 種雙高度 SVT+LVT Filler** 解決 `VTS`/`VTL` 植入層違規，圓滿達成 **等級 A（Rank A）** 簽核 |
+| **未來改進與擴展** | 邁向更複雜臨床心律變異與超低功耗場域 | 可進一步壓縮週期至 `~7.0 ns`、導入 Clock Gating 與純 HVT/SVT 元件，並擴充 HRV 動態心搏區間測試 (`PAT2.dat`) | 本架構具備高度可擴展性與一鍵重跑再現性，完整驗證從生醫演算法至 16 nm FinFET ASIC 實作之可行性 |
+
+> **註（VCS 時間單位說明）**：因 `testfixture.v` 宣告 `` `timescale 1ns/10ps `` 且未設 `$timeformat`，VCS 原生 `$time` 印出 `24380000` 對應 `24380000 ps`，換算為真實物理時間即為 **`24,380 ns`（`24.38 µs`）**，精確對應 `2,438` 個 `10 ns` 時脈週期。
+
+---
+
+## 六、目錄架構與重要檔案
 
 ```text
-├── EDE_project/                        # 完整一鍵可跑工作站專案結構 (相對路徑)
+├── assets/                             # README 展示用高解析波形、架構與收斂圖表
+│   ├── fig_ede_arch.svg                # EDE 系統硬體微架構向量圖
+│   ├── fig_asic_flow.svg               # TSMC N16ADFP ASIC 設計流程向量圖
+│   ├── fig_sim_pipeline.png            # PAT1.dat 四階段濾波與 QRS 定位波形圖
+│   ├── fig_beat17_bitexact.png         # Beat 17 無損 vs. 截斷誤差放大對照圖
+│   └── fig_apr_metrics.png             # APR 時序收斂與 Calibre DRC 除錯歷程圖
+├── EDE_project/                        # 完整一鍵可跑工作站專案結構 (全相對路徑)
 │   ├── 01_RTL/                         # EDE.v, testfixture.v, PAT1.dat, GOLD1.dat, run_rtl.sh
 │   ├── 02_SYN/                         # EDE_DC.sdc, syn.tcl, run_presim.sh
 │   ├── 03_APR/                         # Innovus 23.34 Stylus Macro APR 設定與檢查清單
 │   └── 04_POST/                        # run_postsim.sh (Post-layout SDF 模擬腳本)
 ├── EDE.v                               # 最終 Bit-Exact 無乘法器 RTL 設計檔
-├── testfixture.v                       # Gate-Level / Post-Sim 相容測試平台 (10'd0, negedge 採樣)
-├── PAT1.dat / GOLD1.dat                # 自建 2,400 點生理 ECG 測試樣本與 20 Beats 黃金答案
+├── testfixture.v                       # Gate-Level / Post-Sim 相容測試平台
+├── PAT1.dat / GOLD1.dat                # 自建 2,400 點生理 ECG 測試樣本與黃金答案
 ├── ede_simulator.py                    # Python 黃金演算法參考模型
 ├── EDE 期末專題完整實作流程指南_最終定稿版.pdf  # N16ADFP Stylus 完整實作流程手冊
 ├── 110年決賽競賽題目 (研究所組) (1).pdf # 競賽官方題目與規格書
 ├── 期末報告說明 (1).pdf                 # 課程期末報告規範與評分要求
 ├── 數位IC_期末報告繳交格式 (1).docx      # 助教官方繳交檢核表格範本
-└── README.md                           # 專案成果與規格檢核文件
+└── README.md                           # 專案說明、流程與成果結論文件（不含個資）
 ```
