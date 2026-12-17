@@ -1,0 +1,126 @@
+================================================================================
+EDE 期末收尾上機全指令清單 (adfp58) — 純文字可直接複製貼上（零 PDF 黏字風險）
+================================================================================
+
+【需準備的 4 張截圖（抓回放進 c:\Users\milto\Desktop\ic期末報告\）】
+  - 圖 A (必備) shot_postsim.png       : 步驟 3 跑 Post-Sim 拍終端機 (SDF Done + Beat 0~19 PASS + Time: 24380000 ps)
+  - 圖 B (必備) shot_calibre_drc.png   : 用你雲端已存那張 (TOTAL DRC Results Generated: 0 + RVE No Results Found)
+  - 圖 C (必備) shot_innovus_layout.png: 步驟 2 Innovus gui_fit 版圖全貌 (Power Ring/Stripes/Pins/繞線)
+  - 圖 D (加分) shot_apr_lvs.png       : 步驟 2 Innovus check_connectivity 終端機 (Found no problems or warnings.)
+
+  ※ 工作站截圖指令：gnome-screenshot -a（框選存 ~/CAD/，再從 ~/thinclient_drives/ 或 MobaXterm SFTP / 雲端抓回本機）
+
+--------------------------------------------------------------------------------
+步驟 1：備份完整 P&R Log、檢查 apr.tcl、補收 drc_macro.rule
+--------------------------------------------------------------------------------
+cd ~/CAD/EDE_project
+ls -lh 03_APR/innovus.log*
+
+# 找到「檔案最大、完整跑完 P&R」的那份 log，複製成 EDE_apr.log（別急著開 Innovus！）
+cp 03_APR/<最大的完整innovus.log檔名> 03_APR/EDE_apr.log
+tail -n 45 03_APR/apr.tcl
+
+# 把 /tmp/drc_macro.rule 收進 03_APR/ 並確認 LAYOUT PATH 為相對路徑 "EDE_pr.gds"
+cp /tmp/drc_macro.rule 03_APR/drc_macro.rule
+grep -nE "LAYOUT PATH|LAYOUT PRIMARY|FULL_CHIP|CHECK_LOW_DENSITY|DUMMY_PRE_CHECK|WITH_APRDL" 03_APR/drc_macro.rule | head -n 15
+
+--------------------------------------------------------------------------------
+步驟 2：進 Innovus 檢查 DB Filler、更新 APR LVS，並拍「圖 D」與「圖 C」
+--------------------------------------------------------------------------------
+cd ~/CAD/EDE_project/03_APR && csh
+source /cad/digital.csh && innovus -stylus
+
+# --- 進入 Innovus 命令列後依序輸入： ---
+read_db dbs/EDE_final.enc
+llength [get_db insts *FILL*LVT*]
+
+# 【分流判斷】
+#  (a) 若回傳 > 0：DB 已是最新混合 Filler 版，直接跳下去跑 check_connectivity！
+#  (b) 若回傳 0  ：DB 還是舊版 SVT Filler，逐行貼上以下 7 行補救（並同步寫回 03_APR/apr.tcl）：
+#      delete_filler
+#      set_db add_fillers_check_drc true
+#      set fill_cells [lsort -decreasing [get_db [get_db base_cells *FILL*BWP*] .name]]
+#      puts $fill_cells
+#      set_db add_fillers_cells $fill_cells
+#      add_fillers
+#      write_db dbs/EDE_final.enc
+#      (※ 若補完有更動版圖，記得同樣用 -unit 1000 重匯 EDE_pr.gds 並確認 Calibre DRC 仍為 0)
+
+check_connectivity -type regular -out_file EDE.conn.rpt
+gui_fit
+
+# 📸【拍照點 1】拍終端機顯示 "Design Name: EDE" 與 "Found no problems or warnings." → shot_apr_lvs.png (圖 D)
+# 📸【拍照點 2】拍 Innovus 版圖全貌（含座標尺規 0~159 um）→ shot_innovus_layout.png (圖 C)
+# 確認無誤後輸入 exit 離開 Innovus：
+exit
+
+--------------------------------------------------------------------------------
+步驟 3：跑 Post-Sim 並拍「圖 A」
+--------------------------------------------------------------------------------
+cd ~/CAD/EDE_project
+head -n 2 01_RTL/run_rtl.sh 02_SYN/run_presim.sh 04_POST/run_postsim.sh
+# (若看到 #!/bin/csh 下面改用 csh run_postsim.sh)
+cd 04_POST && bash run_postsim.sh
+
+# 📸【拍照點 3】拍下 "Doing SDF annotation ...... Done"、Beat 0~19 [PASS]、
+#               "Congratulations!" 與 "Time: 24380000 ps" → shot_postsim.png (圖 A)
+
+--------------------------------------------------------------------------------
+步驟 4：打包前 3 項檢查、瘦身打包、獨立目錄 3 關抽測
+--------------------------------------------------------------------------------
+cd ~/CAD/EDE_project
+
+# [檢查 1] 全副檔名掃描 /home/ 與 /tmp/ 絕對路徑（無輸出或僅無害註解才過關）
+grep -rnE "/home/|/tmp/" 01_RTL/ 02_SYN/ 03_APR/ 04_POST/ \
+  --include="*.sh" --include="*.tcl" --include="*.sdc" \
+  --include="*.stylus" --include="*.rule" --include="*.cmd" \
+  --include="*.v" --include="*setup*" --include="Makefile*"
+
+# [檢查 2] 確認所有紅字必交檔、隱藏檔 .synopsys_dc.setup、完整 log 與報告都在位
+ls -la 01_RTL/EDE.v 01_RTL/testfixture.v 01_RTL/PAT1.dat 01_RTL/GOLD1.dat 01_RTL/run_rtl.sh
+ls -la 02_SYN/.synopsys_dc.setup 02_SYN/EDE_DC.sdc 02_SYN/syn.tcl 02_SYN/EDE_syn.v 02_SYN/EDE_syn.sdf 02_SYN/run_presim.sh
+ls -la 03_APR/apr.tcl 03_APR/EDE_apr.log 03_APR/mmmc.view.stylus 03_APR/drc_macro.rule 03_APR/drc.summary 03_APR/EDE.conn.rpt 03_APR/EDE_pr.gds 03_APR/EDE_pr_pg.v
+ls -ld 03_APR/dbs/EDE_final.enc
+ls -la 04_POST/EDE_pr.v 04_POST/EDE_pr.sdf 04_POST/run_postsim.sh
+
+# [檢查 3] 檢查容量與有無舊 Lab 夾或中介 place/cts.enc（不需要的中介快照請先移出）
+ls -la ~/CAD/EDE_project
+du -sh ~/CAD/EDE_project/* 03_APR/dbs/*
+df -h /home/VLSI_CAD
+
+# [瘦身打包] 退回上一層打包整個 EDE_project/（自動包含隱藏檔 .synopsys_dc.setup）
+cd ~/CAD
+tar --exclude="simv.daidir" --exclude="csrc" --exclude="alib-52" \
+    --exclude="*.fsdb" --exclude="*.vcd" --exclude="verdiLog" \
+    --exclude="nWaveLog" --exclude="DVEfiles" \
+    -czvf EDE_7114068027.tar.gz EDE_project/
+ls -lh EDE_7114068027.tar.gz
+
+# [獨立目錄解壓三關全測]（若腳本為 csh 請將 bash 改為 csh）
+mkdir -p /tmp/verify_7114068027
+tar -xzvf EDE_7114068027.tar.gz -C /tmp/verify_7114068027
+csh
+source /cad/digital.csh
+cd /tmp/verify_7114068027/EDE_project/01_RTL && bash run_rtl.sh
+cd /tmp/verify_7114068027/EDE_project/02_SYN && bash run_presim.sh
+cd /tmp/verify_7114068027/EDE_project/04_POST && bash run_postsim.sh
+rm -rf /tmp/verify_7114068027
+
+--------------------------------------------------------------------------------
+步驟 5：上傳 ADFP 壓縮檔至工作站並鎖定權限 (drwx------)
+--------------------------------------------------------------------------------
+mkdir -m 700 /home/VLSI_CAD/7114068027
+cp ~/CAD/EDE_7114068027.tar.gz /home/VLSI_CAD/7114068027/
+cd /home/VLSI_CAD
+chmod 700 7114068027
+ls -all
+ls -lh /home/VLSI_CAD/7114068027/
+# ✅ 確認 7114068027 最左欄為 drwx------ 且內含 EDE_7114068027.tar.gz 即完成！
+
+--------------------------------------------------------------------------------
+附錄：12/29~12/31 現場驗收 5 秒速查指令小抄
+--------------------------------------------------------------------------------
+ls -lh ~/CAD/EDE_project/02_SYN/*.rpt ~/CAD/EDE_project/03_APR/*.rpt* ~/CAD/EDE_project/04_POST/*.log
+cat ~/CAD/EDE_project/03_APR/EDE.conn.rpt ; tail -n 25 ~/CAD/EDE_project/03_APR/drc.summary
+cd ~/CAD/EDE_project/03_APR && calibre -rve drc.results &
+tail -n 30 ~/CAD/EDE_project/04_POST/postsim.log ; head -n 40 ~/CAD/EDE_project/02_SYN/power.rpt
