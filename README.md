@@ -17,11 +17,12 @@
 
 - [ ] **【缺口 1｜最優先】確認 GitHub 倉庫 `ic-110-final-exam` 已設為 `Private`（私人）** — **未完成**
   - 12/31 驗收結束前請勿公開，避免觸犯課程防抄襲規定及避免報告 PDF 內個資曝光。
-- [ ] **【缺口 2｜高優先】工作站同步 `dbs/EDE_final.enc` 與 `apr.tcl`、補收 `drc_macro.rule`、重跑 `check_connectivity` 並三關抽測** — **未完成**
-  - ① 進 Innovus 檢查 `dbs/EDE_final.enc` 是否已含 LVT Filler（`llength [get_db insts *FILL*LVT*]`；若為 0 須重補 32 種 SVT+LVT Filler 並 `write_db dbs/EDE_final.enc` 覆蓋存檔），同時確認 `03_APR/apr.tcl` 已寫入 32 種混合 Filler、`add_fillers_check_drc true` 與 `write_stream -unit 1000`；
-  - ② 將 `/tmp/drc_macro.rule` 複製進 `03_APR/` 並確認規則檔內 `LAYOUT PATH "EDE_pr.gds"` 為相對路徑；
-  - ③ 對最終版圖 `dbs/EDE_final.enc` 重跑 `check_connectivity -type regular -out_file EDE.conn.rpt` 確認 `Found no problems or warnings.` 與時間戳記同步；
-  - ④ 確認 `EDE_project/` 內無舊 `Lab*` 夾或超大 `.fsdb`、無 `/home/` 絕對路徑且含隱藏檔 `.synopsys_dc.setup` 後重打包，並於 `/tmp` 獨立目錄解壓**同時抽測 RTL、Pre-Sim 與 Post-Sim 三關**。
+- [ ] **【缺口 2｜高優先】工作站備份完整 P&R log、同步 DB/`apr.tcl`、補收 `drc_macro.rule`、重跑 `check_connectivity` 並瘦身打包抽測** — **未完成**
+  - ① **先備份完整 P&R log**（`cp 03_APR/<最大innovus.log> 03_APR/EDE_apr.log`）避免重開 Innovus 搞混；
+  - ② 進 Innovus 檢查 `dbs/EDE_final.enc` 是否已含 LVT Filler（`llength [get_db insts *FILL*LVT*]`；若為 0 須重補 32 種 SVT+LVT Filler 並 `write_db dbs/EDE_final.enc` 覆蓋存檔），同時確認 `03_APR/apr.tcl` 已寫入 32 種混合 Filler、`add_fillers_check_drc true` 與 `write_stream -unit 1000`；
+  - ③ 將 `/tmp/drc_macro.rule` 複製進 `03_APR/` 並全副檔名掃描無殘留 `/home/` 與 `/tmp/` 絕對路徑；
+  - ④ 對最終版圖 `dbs/EDE_final.enc` 重跑 `check_connectivity -type regular -out_file EDE.conn.rpt` 確認 `Found no problems or warnings.` 與時間戳記同步；
+  - ⑤ 檢查 `df -h /home/VLSI_CAD` 與 `du -sh`，以 `tar --exclude` 排除模擬暫存／波形檔後重打包（保留 `dbs/EDE_final.enc`、`.synopsys_dc.setup` 與 `EDE_apr.log`），並於 `/tmp` 獨立目錄解壓**三關全測 RTL、Pre-Sim 與 Post-Sim**。
 - [ ] **【缺口 3｜高優先】將工作站實機截圖補入期末報告第五章（同步融合面積對照圖與細部 log 檔名）** — **未完成**
   - 需補齊：**Post-Sim PASS 終端機**、**Calibre nmDRC=0 + RVE `No Results Found`**、**Innovus Layout GUI 全貌圖**、**Innovus `check_connectivity` 0 違規畫面**，嵌入後產出最終定稿 PDF。
 - [ ] **【缺口 4｜截止 12/28 24:00】雙軌完成正式繳交（iLearning 交 PDF ＋ 工作站交 ADFP 壓縮檔）** — **未完成**
