@@ -17,11 +17,11 @@
 
 - [ ] **【缺口 1｜最優先】確認 GitHub 倉庫 `ic-110-final-exam` 已設為 `Private`（私人）** — **未完成**
   - 12/31 驗收結束前請勿公開，避免觸犯課程防抄襲規定及避免報告 PDF 內個資曝光。
-- [ ] **【缺口 2｜高優先】工作站修正 `03_APR/apr.tcl`、補收 `drc_macro.rule`、重跑 `check_connectivity` 並重打包下載** — **未完成**
-  - ① 確認 `03_APR/apr.tcl` 已補寫 **32 種雙高度 SVT+LVT 混合 Filler**、`set_db add_fillers_check_drc true` 與 `write_stream -unit 1000`（避免助教重跑退回 1,138 筆 DRC）；
+- [ ] **【缺口 2｜高優先】工作站同步 `dbs/EDE_final.enc` 與 `apr.tcl`、補收 `drc_macro.rule`、重跑 `check_connectivity` 並三關抽測** — **未完成**
+  - ① 進 Innovus 檢查 `dbs/EDE_final.enc` 是否已含 LVT Filler（`llength [get_db insts *FILL*LVT*]`；若為 0 須重補 32 種 SVT+LVT Filler 並 `write_db dbs/EDE_final.enc` 覆蓋存檔），同時確認 `03_APR/apr.tcl` 已寫入 32 種混合 Filler、`add_fillers_check_drc true` 與 `write_stream -unit 1000`；
   - ② 將 `/tmp/drc_macro.rule` 複製進 `03_APR/` 並確認規則檔內 `LAYOUT PATH "EDE_pr.gds"` 為相對路徑；
   - ③ 對最終版圖 `dbs/EDE_final.enc` 重跑 `check_connectivity -type regular -out_file EDE.conn.rpt` 確認 `Found no problems or warnings.` 與時間戳記同步；
-  - ④ 確認全專案無 `/home/` 絕對路徑且含隱藏檔 `.synopsys_dc.setup` 後重打包下載，並於獨立目錄解壓抽測。
+  - ④ 確認 `EDE_project/` 內無舊 `Lab*` 夾或超大 `.fsdb`、無 `/home/` 絕對路徑且含隱藏檔 `.synopsys_dc.setup` 後重打包，並於 `/tmp` 獨立目錄解壓**同時抽測 RTL、Pre-Sim 與 Post-Sim 三關**。
 - [ ] **【缺口 3｜高優先】將工作站實機截圖補入期末報告第五章（同步融合面積對照圖與細部 log 檔名）** — **未完成**
   - 需補齊：**Post-Sim PASS 終端機**、**Calibre nmDRC=0 + RVE `No Results Found`**、**Innovus Layout GUI 全貌圖**、**Innovus `check_connectivity` 0 違規畫面**，嵌入後產出最終定稿 PDF。
 - [ ] **【缺口 4｜截止 12/28 24:00】雙軌完成正式繳交（iLearning 交 PDF ＋ 工作站交 ADFP 壓縮檔）** — **未完成**
@@ -88,11 +88,11 @@
   - [x] Post-layout SDF 檔：`04_POST/EDE_pr.sdf`（慢角 `ss0p72vm40c`，工作站已產出並打包）
   - [x] 跑 Post-sim 腳本：`04_POST/run_postsim.sh`（工作站已填入 N16ADFP 路徑並通過模擬，含 `postsim.log`）
 - **壓縮打包與備份驗證**
-  - [ ] **確認 `03_APR/apr.tcl` 已補寫 32 種雙高度 SVT+LVT 混合 Filler、`add_fillers_check_drc true` 與 `-unit 1000`** — **未完成**
+  - [ ] **確認 `dbs/EDE_final.enc` 與 `03_APR/apr.tcl` 皆已同步 32 種雙高度 SVT+LVT 混合 Filler、`add_fillers_check_drc true` 與 `-unit 1000`** — **未完成**
   - [ ] **將 `/tmp/drc_macro.rule` 複製收進 `03_APR/` 並確認相對路徑 `LAYOUT PATH "EDE_pr.gds"`** — **未完成**
   - [ ] **對最終版圖 `dbs/EDE_final.enc` 重跑 `check_connectivity -type regular -out_file EDE.conn.rpt` 更新報告時間戳記** — **未完成**
   - [x] 工作站全相對路徑一鍵可跑壓縮檔初版（約 19 MB，已確認無 `/home/` 絕對路徑且含隱藏檔 `.synopsys_dc.setup`）
-  - [ ] **重打包最終版壓縮檔、於獨立目錄解壓抽測，並上傳至 `/home/VLSI_CAD/<學號>/` 執行 `chmod 700`（確認 `drwx------`）** — **未完成**
+  - [ ] **確認目錄無舊 Lab 夾／`.fsdb`、重打包後於獨立目錄解壓抽測 RTL / Pre-Sim / Post-Sim 三關，並上傳至 `/home/VLSI_CAD/<學號>/` 執行 `chmod 700`（確認 `drwx------`）** — **未完成**
 
 ---
 
@@ -200,7 +200,7 @@ flowchart TD
 | **實體設計與驗證簽核** | 克服先進 16 nm FinFET 實體規則與混合臨界電壓植入限制 | **Calibre nmDRC = `0` Errors**（2,081 條規則）、**APR Tool LVS = `0` Violations**、0 Warnings | 成功排除 GDS `-unit 1000` 精度誤差、建立 Macro 驗證規則，並以 **32 種雙高度 SVT+LVT Filler** 解決 `VTS`/`VTL` 植入層違規，圓滿達成 **等級 A（Rank A）** 簽核 |
 | **未來改進與擴展** | 邁向更複雜臨床心律變異與超低功耗場域 | 可進一步壓縮週期至 `~7.0 ns`、導入 Clock Gating 與純 HVT/SVT 元件，並擴充 HRV 動態心搏區間測試 (`PAT2.dat`) | 本架構具備高度可擴展性與一鍵重跑再現性，完整驗證從生醫演算法至 16 nm FinFET ASIC 實作之可行性 |
 
-> **註（VCS 時間單位說明）**：因 `testfixture.v` 宣告 `` `timescale 1ns/10ps `` 且未設 `$timeformat`，VCS 原生 `$time` 印出 `24380000` 對應 `24380000 ps`，換算為真實物理時間即為 **`24,380 ns`（`24.38 µs`）**，精確對應 `2,438` 個 `10 ns` 時脈週期。
+> **註（VCS 時間單位說明）**：依據 IEEE Verilog 規範，VCS 取全部編譯檔案中最細之精度作為全域解析度；單跑 RTL 時（`1ns/10ps`）印出 `2438000`（×10 ps），而在 Pre-Sim / Post-Sim 編譯 TSMC `N16ADFP_StdCell.v`（`1ns/1ps`）後全域精度為 **`1 ps`**，故 VCS 報表印出 `Time: 24380000 ps`，兩者換算為真實物理時間皆為 **`24,380 ns`（`24.38 µs`）**，精確對應 `2,438` 個 `10 ns` 時脈週期。
 
 ---
 
