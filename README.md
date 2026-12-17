@@ -13,15 +13,20 @@
 >
 > **📌 實作驗證重要確認**：助教官方表格明確要求 **`Calibre DRC 錯誤總數量`**（已達 **`0`**）與 **`APR Tool LVS 錯誤總數量`**（Innovus `check_connectivity` 已達 **`0`**），**無須額外補跑 Calibre LVS**；所有模擬與實體簽核皆已 100% 過關，目前僅剩下方 **4 項收尾與繳交工作**。
 
-### ⭐ 目前還缺什麼？（僅剩 4 項收尾清單）
+### ⭐ 目前還缺什麼？（僅剩 5 項收尾清單）
 
-- [ ] **【缺口 1｜高優先】工作站補收 `/tmp/drc_macro.rule` 並重新打包下載回本機** — **未完成**
-  - 將先前放在 `/tmp/drc_macro.rule` 的 Macro DRC 規則檔複製進 `03_APR/`，確認專案內全為相對路徑且包含隱藏檔 `.synopsys_dc.setup` 後重打包並下載回本機，於獨立目錄解壓抽測重跑。
-- [ ] **【缺口 2｜高優先】將工作站實機截圖補入期末報告第五章（同步融合面積對照圖與細部 log 檔名）** — **未完成**
-  - 需補齊：**Post-Sim PASS 終端機**、**Calibre nmDRC=0 + RVE `No Results Found`**、**Innovus Layout GUI 全貌圖**（及選配 RTL/Pre-Sim PASS 畫面），嵌入後產出最終定稿 PDF。
-- [ ] **【缺口 3｜截止 12/28 24:00】正式上傳最終定稿 PDF 至 iLearning，並留意 ADFP 檢查檔公告上傳** — **未完成**
+- [ ] **【缺口 1｜最優先】確認 GitHub 倉庫 `ic-110-final-exam` 已設為 `Private`（私人）** — **未完成**
+  - 12/31 驗收結束前請勿公開，避免觸犯課程防抄襲規定及避免報告 PDF 內個資曝光。
+- [ ] **【缺口 2｜高優先】工作站修正 `03_APR/apr.tcl`、補收 `drc_macro.rule`、重跑 `check_connectivity` 並重打包下載** — **未完成**
+  - ① 確認 `03_APR/apr.tcl` 已補寫 **32 種雙高度 SVT+LVT 混合 Filler**、`set_db add_fillers_check_drc true` 與 `write_stream -unit 1000`（避免助教重跑退回 1,138 筆 DRC）；
+  - ② 將 `/tmp/drc_macro.rule` 複製進 `03_APR/` 並確認規則檔內 `LAYOUT PATH "EDE_pr.gds"` 為相對路徑；
+  - ③ 對最終版圖 `dbs/EDE_final.enc` 重跑 `check_connectivity -type regular -out_file EDE.conn.rpt` 確認 `Found no problems or warnings.` 與時間戳記同步；
+  - ④ 確認全專案無 `/home/` 絕對路徑且含隱藏檔 `.synopsys_dc.setup` 後重打包下載，並於獨立目錄解壓抽測。
+- [ ] **【缺口 3｜高優先】將工作站實機截圖補入期末報告第五章（同步融合面積對照圖與細部 log 檔名）** — **未完成**
+  - 需補齊：**Post-Sim PASS 終端機**、**Calibre nmDRC=0 + RVE `No Results Found`**、**Innovus Layout GUI 全貌圖**、**Innovus `check_connectivity` 0 違規畫面**，嵌入後產出最終定稿 PDF。
+- [ ] **【缺口 4｜截止 12/28 24:00】正式上傳最終定稿 PDF 至 iLearning，並留意 ADFP 檢查檔公告上傳** — **未完成**
   - 檔名須為 `115CAD_學號_姓名.pdf`（遲交書面報告分數 × 0.8）；ADFP 壓縮檔依助教另行公告方式上傳。
-- [ ] **【缺口 4｜12/29～12/31】準備現場／線上驗收口頭解說（3 分鐘架構、Testbench 與 16nm 除錯重點）** — **未完成**
+- [ ] **【缺口 5｜12/29～12/31】準備現場／線上驗收口頭解說（3 分鐘架構、Testbench 與 16nm 除錯重點）** — **未完成**
 
 ---
 
@@ -52,7 +57,8 @@
 | **實機截圖 1** | 工作站 **RTL / Pre-Sim 模擬 PASS 終端機截圖** | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
 | **實機截圖 2** | 工作站 **Post-Layout Simulation PASS 終端機截圖**（含 SDF 反標註與 `Time: 24380000 ps`） | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
 | **實機截圖 3** | 工作站 **Innovus Stylus 晶片實體版圖（Layout GUI）全貌圖**（Power Ring/Stripes/Pin/繞線） | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
-| **實機截圖 4** | 工作站 **Calibre nmDRC 零違規與 RVE 畫面截圖**（`TOTAL DRC Results Generated: 0` + `No Results Found`） | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
+| **實機截圖 4** | 工作站 **Innovus APR Tool LVS (`check_connectivity`) 0 違規畫面**（最終混合 Filler 版圖重跑確認） | ⬜ **未完成** | 尚待重跑 `EDE.conn.rpt` 並擷取補入報告第五章 |
+| **實機截圖 5** | 工作站 **Calibre nmDRC 零違規與 RVE 畫面截圖**（`TOTAL DRC Results Generated: 0` + `No Results Found`） | ⬜ **未完成** | 雲端已有備份，待下載放入本機資料夾補入第五章 |
 | **圖表補強** | 報告第五章補入「合成 vs. 實體佈局面積對照條形圖」與細部 log 檔名更新 | ⬜ **未完成** | 預計與上方實機截圖一併整合更新定稿 PDF |
 
 ### 3. 助教指定繳交檔案清單（解壓縮後須可直接一鍵重跑）
@@ -81,7 +87,9 @@
   - [x] Post-layout SDF 檔：`04_POST/EDE_pr.sdf`（慢角 `ss0p72vm40c`，工作站已產出並打包）
   - [x] 跑 Post-sim 腳本：`04_POST/run_postsim.sh`（工作站已填入 N16ADFP 路徑並通過模擬，含 `postsim.log`）
 - **壓縮打包與備份驗證**
-  - [ ] **將 `/tmp/drc_macro.rule` 複製收進 `03_APR/` 並確認不遺漏** — **未完成**
+  - [ ] **確認 `03_APR/apr.tcl` 已補寫 32 種雙高度 SVT+LVT 混合 Filler、`add_fillers_check_drc true` 與 `-unit 1000`** — **未完成**
+  - [ ] **將 `/tmp/drc_macro.rule` 複製收進 `03_APR/` 並確認相對路徑 `LAYOUT PATH "EDE_pr.gds"`** — **未完成**
+  - [ ] **對最終版圖 `dbs/EDE_final.enc` 重跑 `check_connectivity -type regular -out_file EDE.conn.rpt` 更新報告時間戳記** — **未完成**
   - [x] 工作站全相對路徑一鍵可跑壓縮檔初版（約 19 MB，已確認無 `/home/` 絕對路徑且含隱藏檔 `.synopsys_dc.setup`）
   - [ ] **重打包最終版壓縮檔、下載至本機備份並完成獨立目錄解壓抽測** — **未完成**
 
