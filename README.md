@@ -23,8 +23,8 @@
   - ③ 將 `/tmp/drc_macro.rule` 複製進 `03_APR/` 並全副檔名掃描無殘留 `/home/` 與 `/tmp/` 絕對路徑；
   - ④ 對最終版圖 `dbs/EDE_final.enc` 重跑 `check_connectivity -type regular -out_file EDE.conn.rpt` 確認 `Found no problems or warnings.` 與時間戳記同步；
   - ⑤ 檢查 `df -h /home/VLSI_CAD` 與 `du -sh`，以 `tar --exclude` 排除模擬暫存／波形檔後重打包（保留 `dbs/EDE_final.enc`、`.synopsys_dc.setup` 與 `EDE_apr.log`），並於 `/tmp` 獨立目錄解壓**三關全測 RTL、Pre-Sim 與 Post-Sim**。
-- [ ] **【缺口 3｜高優先】將工作站實機截圖補入期末報告第五章（同步融合面積對照圖與細部 log 檔名）** — **未完成**
-  - 需補齊：**Post-Sim PASS 終端機**、**Calibre nmDRC=0 + RVE `No Results Found`**、**Innovus Layout GUI 全貌圖**、**Innovus `check_connectivity` 0 違規畫面**，嵌入後產出最終定稿 PDF。
+- [x] **【缺口 3｜已完成】將工作站實機截圖補入期末報告第五章（同步融合面積對照圖與細部檔名）**
+  - 已完成嵌入：**Post-Sim PASS 終端機**、**Calibre nmDRC=0 + RVE `No Results Found`**、**Innovus Layout GUI 全貌圖**、**Innovus `check_connectivity` 0 違規畫面**，以及**合成 vs. 實體佈局面積對照圖**，正式產出 14 頁定稿 PDF！
 - [ ] **【缺口 4｜截止 12/28 24:00】雙軌完成正式繳交（iLearning 交 PDF ＋ 工作站交 ADFP 壓縮檔）** — **未完成**
   - ① **iLearning**：上傳最終定稿 `115CAD_學號_姓名.pdf`（遲交書面報告分數 × 0.8）；
   - ② **工作站 ADFP 上傳**：將一鍵可跑壓縮檔放入 `/home/VLSI_CAD/<學號>/`，執行 `chmod 700 <學號>` 並以 `ls -all` 確認權限顯示 **`drwx------`**。
@@ -56,12 +56,11 @@
 | **APR 數據** | Innovus 23.34 Stylus 各階段時序收斂、密度、面積與利用率數據 | ✅ 已完成 | Die `25,203.58 µm²`、Core Util `70.28%`、Setup `+3.292 ns` / Hold `+0.004 ns` |
 | **DRC / LVS 數據** | Calibre nmDRC（2,081 條規則）與 APR Tool LVS 錯誤數 | ✅ 已完成 | **Calibre DRC = `0`**、**APR LVS = `0`** |
 | **Post-Sim 數據** | Post-Layout SDF 反標註全時序模擬數據與 `Area × Time` 指標 | ✅ 已完成 | `20/20 PASS`、`24,380 ns`、`Die Area × Time = 6.1446 × 10⁸ µm²·ns` |
-| **實機截圖 1** | 工作站 **RTL / Pre-Sim 模擬 PASS 終端機截圖** | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
-| **實機截圖 2** | 工作站 **Post-Layout Simulation PASS 終端機截圖**（含 SDF 反標註與 `Time: 24380000 ps`） | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
-| **實機截圖 3** | 工作站 **Innovus Stylus 晶片實體版圖（Layout GUI）全貌圖**（Power Ring/Stripes/Pin/繞線） | ⬜ **未完成** | 尚待從工作站擷取並補入報告第五章 |
-| **實機截圖 4** | 工作站 **Innovus APR Tool LVS (`check_connectivity`) 0 違規畫面**（最終混合 Filler 版圖重跑確認） | ⬜ **未完成** | 尚待重跑 `EDE.conn.rpt` 並擷取補入報告第五章 |
-| **實機截圖 5** | 工作站 **Calibre nmDRC 零違規與 RVE 畫面截圖**（`TOTAL DRC Results Generated: 0` + `No Results Found`） | ⬜ **未完成** | 雲端已有備份，待下載放入本機資料夾補入第五章 |
-| **圖表補強** | 報告第五章補入「合成 vs. 實體佈局面積對照條形圖」與細部 log 檔名更新 | ⬜ **未完成** | 預計與上方實機截圖一併整合更新定稿 PDF |
+| **實機截圖 1** | 工作站 **Post-Layout Simulation PASS 終端機截圖**（含 SDF 反標註、Beat 0~19 PASS 與 `Time: 24380000 ps`） | ✅ 已完成 | 已修整裁切並嵌入報告第五章（圖十） |
+| **實機截圖 2** | 工作站 **Innovus Stylus 晶片實體版圖（Layout GUI）全貌圖**（Power Ring/Stripes/Pin/繞線） | ✅ 已完成 | 已修整裁切並嵌入報告第五章（圖八左）與下方 README |
+| **實機截圖 3** | 工作站 **Innovus APR Tool LVS (`check_connectivity`) 0 違規畫面**（最終混合 Filler 版圖重跑確認） | ✅ 已完成 | `Verification Complete : 0 Viols. 0 Wrngs.`，已嵌入報告（圖八右） |
+| **實機截圖 4** | 工作站 **Calibre nmDRC 零違規與 RVE 畫面截圖**（`TOTAL DRC Results Generated: 0` + `No Results Found`） | ✅ 已完成 | `drc.summary` + RVE 雙圖合成已嵌入報告第五章（圖九） |
+| **圖表補強** | 報告第五章補入「合成 vs. 實體佈局面積對照條形圖」與官方表格細部檔名更新 | ✅ 已完成 | 已嵌入報告第五章（圖七）並補齊 `Library name` 與 `EDE_apr.log` |
 
 ### 3. 助教指定繳交檔案清單（解壓縮後須可直接一鍵重跑）
 
@@ -186,6 +185,20 @@ flowchart TD
   <img src="assets/fig_apr_metrics.png" width="94%" alt="APR Timing Convergence and Calibre DRC Reduction"/>
   <br/>
   <sub><b>圖六、(a) 各設計階段 Setup / Hold WNS 收斂趨勢；(b) Calibre nmDRC 三階段除錯收斂歷程 (26,770 → 1,138 → 0)</b></sub>
+</p>
+
+### 4.4 TSMC 16 nm FinFET 晶片實體佈局全貌與面積對照
+
+<p align="center">
+  <img src="assets/fig_chip_layout.png" width="52%" alt="TSMC N16ADFP 16nm EDE Chip Layout"/>
+  <br/>
+  <sub><b>圖七、Cadence Innovus 23.34 最終 16 nm FinFET 實體版圖全貌（159.21 × 158.30 µm，Calibre nmDRC = 0、APR LVS = 0）</b></sub>
+</p>
+
+<p align="center">
+  <img src="assets/fig_area_compare.png" width="82%" alt="Synthesis vs Post-Layout Area Comparison"/>
+  <br/>
+  <sub><b>圖八、TSMC N16ADFP 邏輯合成與實體佈局各階段面積對照圖</b></sub>
 </p>
 
 ---
